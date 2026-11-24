@@ -14,7 +14,9 @@
     "db:generate": "drizzle-kit generate",
     "setup:local": "node scripts/setup-local.mjs",
     "test": "node --test test/*.test.mjs",
-    "models:build": "node scripts/teaching/rebuild.mjs"
+    "models:build": "node scripts/teaching/rebuild.mjs",
+    "build:pages": "vite build --config vite.pages.config.mts",
+    "preview:pages": "vite preview --config vite.pages.config.mts --host 127.0.0.1"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

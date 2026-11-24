@@ -1,0 +1,26 @@
+.local-access-note{padding:12px 6%;background:#252d22;color:#c3cbb6;border-bottom:1px solid #6c795543;display:flex;justify-content:space-between;gap:12px;font-size:14px;line-height:1.7}.local-access-note span{color:#9eac90}.local-page .section-description{font-size:16px;line-height:1.9;max-width:850px}.local-page .saved-caption small{font-size:13px}.local-page .saved-caption .text-button{font-size:14px}.local-page .field{font-size:16px}.local-page textarea{font-size:16px;line-height:1.8}.local-service-note{padding:18px;background:#2d3527;border:1px solid #707b4f66;margin-bottom:22px}.local-service-note strong{color:#d7c38f;font-size:16px}.local-service-note p,.local-page>.empty-state p{font-size:16px;line-height:1.8;margin-top:10px;color:#b5c0a6}.local-page .snapshot-card{margin-bottom:24px}.local-save-request{margin:14px 0}.local-online-note{margin-top:40px;font-size:14px;line-height:1.9;color:#aab79b}.local-online-note a{color:#d6bd85;text-decoration:underline;margin:0 4px}.local-request{font-size:14px;line-height:1.7;color:#aab79b;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}.local-page .drawer-title h2{font-size:24px}.local-page .hint{font-size:14px;line-height:1.8}.local-page.empty-state{min-height:65vh}.local-page.empty-state p{font-size:16px;line-height:1.9;max-width:720px}.local-mode-label{font-size:14px;color:#bfc8ac;padding-left:12px;border-left:1px solid #4c5841;white-space:nowrap}
+@media(max-width:800px){.local-access-note{padding:10px 18px;display:block;font-size:14px}.local-access-note span{display:block}.local-mode-label{display:none}.local-page .saved-grid{grid-template-columns:1fr}.local-page .saved-picture{height:240px}.local-page .button{font-size:14px}.local-page .drawer-title h2{font-size:22px}.local-page .drawer-title p{font-size:14px}}
+.mobile-model-poster {
+  position: absolute;
+  inset: 48px 0 76px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.mobile-model-poster img { width: 100%; height: 100%; object-fit: contain; }
+.mobile-model-poster span {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 17px;
+  border: 1px solid #bfa779;
+  border-radius: 24px;
+  color: #ede3cd;
+  background: #252a20;
+  white-space: nowrap;
+}

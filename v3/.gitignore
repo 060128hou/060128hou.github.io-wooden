@@ -47,3 +47,6 @@ yarn-error.log*
 
 # Intermediate model geometry
 /.teaching-build/
+
+# Standalone GitHub Pages build
+/dist-pages/

@@ -6,10 +6,12 @@ import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {Assembly,Design,Piece,Pattern,V3,MATERIALS,bounds,snapPiece} from '@/lib/workshop';
 import type {TeachingModel} from '@/lib/teaching';
+import {siteURL} from '@/lib/site-runtime';
+import {readModelBytes} from '@/lib/model-bytes';
 
 const assets=new Map<string,Promise<T.Group>>();
 export async function loadModel(url:string):Promise<T.Group>{
- if(!assets.has(url)){assets.set(url,(async()=>{const response=await fetch(url);if(!response.ok)throw new Error('模型未能加载，请重试');let bytes=await response.arrayBuffer();if(new Uint8Array(bytes)[0]===31)bytes=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return (await new GLTFLoader().parseAsync(bytes,'')).scene;})().catch(e=>{assets.delete(url);throw e;}));}
+ if(!assets.has(url)){assets.set(url,(async()=>{const response=await fetch(siteURL(url));if(!response.ok)throw new Error('模型未能加载，请重试');const bytes=await readModelBytes(response);return (await new GLTFLoader().parseAsync(bytes,'')).scene;})().catch(e=>{assets.delete(url);throw e;}));}
  return (await assets.get(url)!).clone(true);
 }
 function grain(){const c=document.createElement('canvas');c.width=128;c.height=512;const cx=c.getContext('2d')!,data=cx.createImageData(128,512);for(let y=0;y<512;y++)for(let x=0;x<128;x++){const v=222+Math.sin(x*.52+Math.sin(y*.013)*1.5)*9+Math.sin(x*1.8+y*.002)*5;const i=(y*128+x)*4;data.data[i]=v;data.data[i+1]=v;data.data[i+2]=v;data.data[i+3]=255;}cx.putImageData(data,0,0);const tex=new T.CanvasTexture(c);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(1,2);tex.colorSpace=T.SRGBColorSpace;return tex;}

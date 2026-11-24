@@ -1,8 +1,8 @@
 # 千年木艺 · 桌面营造工坊 V3
 
-[打开正式网站](https://qian-nian-wood-workshop.easyjay70.chatgpt.site/) · [斗拱三维模型馆](https://qian-nian-wood-workshop.easyjay70.chatgpt.site/?view=teaching) · [自由搭建](https://qian-nian-wood-workshop.easyjay70.chatgpt.site/?view=studio) · [客服工作台](https://qian-nian-wood-workshop.easyjay70.chatgpt.site/?view=staff)
+[打开正式网站](https://woodenpuzzle.com.cn/) · [斗拱三维模型馆](https://woodenpuzzle.com.cn/?view=teaching) · [自由搭建](https://woodenpuzzle.com.cn/?view=studio) · [GitHub Pages 备用入口](https://060128hou.github.io/060128hou.github.io-wooden/)
 
-原 GitHub Pages 网址继续可用，会自动进入新版网站。原版模型与教程保留在 [v2](https://060128hou.github.io/060128hou.github.io-wooden/v2/?case=chinese)。
+正式域名和备用入口均在各自的域名加载页面、模型与纹饰。手机首页点「加载三维模型」即可旋转查看建筑。原版模型与教程保留在 [v2](https://060128hou.github.io/060128hou.github.io-wooden/v2/?case=chinese)。
 
 ## 本次更新
 
@@ -37,4 +37,10 @@ npm run dev -- --port 4193 --hostname 127.0.0.1
 
 [完整功能与工程边界](./v3/docs/工程与功能边界.md) · [AI 外包接口文档](./v3/docs/AI接口对接.md)
 
-云端方案、客服和登录由完整网站服务承载；GitHub Pages 负责入口，不能直接运行数据库和服务端接口。
+独立入口使用浏览器保存方案，支持导入和导出。咨询资料保存为未发送草稿。原托管服务承载既有云端快照、登录和客服会话。
+
+## 独立站点发布
+
+Netlify 从仓库根目录执行 `node scripts/prepare-site.mjs`，发布 `netlify-dist` 文件夹。预编译的网页、模型和图片已经随仓库提交。手动部署也可将该文件夹拖入现有 Netlify 项目的 Deploys 页面。
+
+修改前端后，在 `v3` 目录安装依赖并运行 `npm run build:pages`。回到仓库根目录，运行 `node scripts/prepare-site.mjs --from-build` 更新发布文件，再一起提交源码和发布文件。
