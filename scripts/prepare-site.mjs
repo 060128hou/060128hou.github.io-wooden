@@ -1,4 +1,4 @@
-import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -6,6 +6,10 @@ const repository = fileURLToPath(new URL('../', import.meta.url));
 const fromBuild = process.argv.includes('--from-build');
 const source = fromBuild ? join(repository, 'v3', 'dist-pages') : repository;
 const output = fromBuild ? repository : join(repository, 'netlify-dist');
+const oldIndex = fromBuild ? await readFile(join(output, 'index.html'), 'utf8').catch(e => {
+  if (e.code === 'ENOENT') return '';
+  throw e;
+}) : '';
 
 await mkdir(output, { recursive: true });
 for (const file of ['index.html', 'favicon.svg']) {
@@ -20,4 +24,11 @@ await writeFile(join(output, 'v3', 'index.html'), html.replace('<head>', '<head>
 if (!fromBuild) {
   // Keep old public tutorial URLs working without copying repository source files.
   await writeFile(join(output, '_redirects'), '/v2 /legacy/ 301\n/v2/ /legacy/ 301\n/v2/* /legacy/:splat 301\n');
+}
+const entryFiles = htmlText => [...htmlText.matchAll(/(?:href|src)="(?:\.\/)?assets\/(index-[\w-]+\.(?:css|js))"/g)].map(match => match[1]);
+const currentFiles = new Set(entryFiles(html));
+for (const file of entryFiles(oldIndex)) {
+  if (!currentFiles.has(file)) await unlink(join(output, 'assets', file)).catch(e => {
+    if (e.code !== 'ENOENT') throw e;
+  });
 }

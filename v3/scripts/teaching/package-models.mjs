@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {gzipSync} from 'node:zlib';
 import crypto from 'node:crypto';
-const project=fileURLToPath(new URL('../../',import.meta.url)),src=path.join(project,'.teaching-build/models'),out=path.join(project,'public/assets/teaching');
+import {publicFiles} from '../public-files.mjs';
+const project=fileURLToPath(new URL('../../',import.meta.url)),src=path.join(project,'.teaching-build/models'),out=fileURLToPath(new URL('assets/teaching/', publicFiles));
 const entries=JSON.parse(fs.readFileSync(path.join(project,'lib/teaching.catalog.json'),'utf8')),summary=[],fingerprints=new Set();
 fs.mkdirSync(out,{recursive:true});
 for(const entry of entries){

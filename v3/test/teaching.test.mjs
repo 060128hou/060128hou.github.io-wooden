@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import catalog from '../lib/teaching.catalog.json' with {type:'json'};
 import {validateDesign} from '../lib/workshop.ts';
+import {publicFiles} from '../scripts/public-files.mjs';
 
 const plan=(entry=catalog[0])=>({version:3,title:entry.title,material:'walnut',pieces:[],notes:'预览方案，待工坊确认',catalog:'teaching-'+entry.id,catalogState:{scale:1.2,step:entry.stepCount-1}});
 
@@ -12,9 +13,9 @@ test('every published catalog entry has matching geometry, parts, steps, and a r
  const ids=new Set();
  for(const entry of catalog){
   assert(!ids.has(entry.id));ids.add(entry.id);
-  const model=JSON.parse(gunzipSync(fs.readFileSync(new URL('../public'+entry.url,import.meta.url))));
+  const model=JSON.parse(gunzipSync(fs.readFileSync(new URL(entry.url.slice(1),publicFiles))));
   assert.equal(model.id,entry.id);assert.equal(model.parts.length,entry.partCount);assert.equal(model.steps.length,entry.stepCount);
-  assert(fs.statSync(new URL('../public'+entry.thumbnail,import.meta.url)).size>1000);
+  assert(fs.statSync(new URL(entry.thumbnail.slice(1),publicFiles)).size>1000);
   const assigned=model.steps.flatMap((s,i)=>s.partIds.map(id=>{assert.equal(model.parts.find(p=>p.id===id)?.installStep,i);return id;}));
   assert.equal(assigned.length,model.parts.length);assert.equal(new Set(assigned).size,model.parts.length);
  }

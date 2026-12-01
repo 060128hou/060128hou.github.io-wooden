@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import {ModelBuilder,T,arch,cup,box,profile,cylinder} from './geometry.mjs';
-import {dougongCase} from '../../public/legacy/dougong.js';
+import {publicFiles} from '../public-files.mjs';
+const {dougongCase}=await import(new URL('legacy/dougong.js', publicFiles));
 
 // Display reconstruction of the visible component relationships. Coordinates
 // are proportional display units, not measurements or joinery tolerances.

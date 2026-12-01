@@ -1,0 +1,77 @@
+.inspiration-page{width:min(100%,1540px);margin:auto;padding:clamp(24px,3.1vw,50px) clamp(20px,5%,78px) 68px}
+.inspiration-brief{display:grid;grid-template-columns:minmax(210px,.85fr) minmax(0,2.15fr);align-items:center;gap:clamp(28px,5vw,88px);padding-bottom:clamp(24px,3vw,42px);border-bottom:1px solid #89836c52}
+.brief-intro h1,.zodiac-heading h2,.carving-display h3{font-family:var(--serif);font-weight:500;line-height:1.18}
+.brief-intro h1{font-size:clamp(2.1rem,3.3vw,3.35rem);color:#f0e8d8;letter-spacing:.035em;margin:0 0 12px}
+.brief-intro p,.zodiac-heading>p,.carving-info p{font-size:1rem;line-height:1.75}
+.brief-intro p{max-width:19em;color:#b7bcad;margin:0}
+.inspiration-page .brief-form{padding:13px 18px 12px;border:1px solid #636450;background:#252a24;border-radius:8px;min-width:0}
+.brief-form label{display:flex;align-items:center;gap:8px;color:#deccaa;font-size:.94rem}
+.inspiration-page .brief-form textarea{display:block;min-height:52px;height:52px;max-height:190px;resize:vertical;background:transparent;color:#f2ede1;border:0;border-radius:0;padding:7px 0;line-height:1.55;font-size:1rem;margin:2px 0 4px;width:100%}
+.brief-form textarea::placeholder{color:#a4aa9b}
+.inspiration-page .brief-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0;border-top:1px solid #b3b59e27;padding-top:9px}
+.brief-actions>small{margin-right:auto;font-size:.8rem;color:#b7bdad}
+.brief-actions .button{padding:6px 14px;min-height:34px;font-size:.875rem}
+.inspiration-results{padding:20px 0;color:#d8c7a5}
+.zodiac-library{padding-top:clamp(22px,2.5vw,38px)}
+.zodiac-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:17px}
+.zodiac-heading .zodiac-kicker{font-size:.8rem;letter-spacing:.2em;color:#c6a56a;margin:0 0 6px}
+.zodiac-heading h2{font-size:clamp(1.85rem,3vw,2.85rem);letter-spacing:.045em;color:#f1e7d7;margin:0}
+.zodiac-heading>p{margin:0 0 3px;color:#b3b9a8}
+.zodiac-exhibit{display:grid;grid-template-columns:minmax(305px,.87fr) minmax(0,1.55fr);border-radius:12px;overflow:hidden;border:1px solid #6d6149;box-shadow:0 14px 45px #10120e52}
+.dial-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;position:relative;padding:26px 20px 23px;isolation:isolate;background:radial-gradient(ellipse at 15% 8%,#514a36,#313329 48%,#23271f 90%)}
+.dial-panel:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(155deg,transparent 0 6px,#d8ba7d07 6.7px,transparent 7.4px 12px)}
+.zodiac-clock{--dial-size:min(26vw,315px);position:relative;width:var(--dial-size);aspect-ratio:1;flex:none;border-radius:50%;border:3px solid #a98549;background:radial-gradient(ellipse at 29% 19%,#f2dfac 0,#dfc58b 32%,#ccb075 60%,#b4955f 84%,#dfc48c 100%);box-shadow:inset 0 0 0 2px #f5dba1,inset 0 0 0 5px #a48247,inset 0 0 0 6px #f2d99e,inset 0 -6px 25px #7254266b,0 0 0 2px #362b1b,0 0 0 3px #8d784f,0 9px 22px #11150de0}
+.clock-minutes,.clock-hours,.clock-track,.clock-hand,.clock-pivot{position:absolute;pointer-events:none}
+.clock-minutes{inset:3.1%;border-radius:50%;background:repeating-conic-gradient(from -.32deg,#594a31 0 .65deg,transparent .7deg 6deg);mask:radial-gradient(circle closest-side,transparent 94%,#000 95%)}
+.clock-hours{inset:3.1%;border-radius:50%;background:repeating-conic-gradient(from -.6deg,#483721 0 1.2deg,transparent 1.25deg 30deg);mask:radial-gradient(circle closest-side,transparent 90%,#000 91%)}
+.clock-track{inset:23.5%;border:1px solid #755c319c;border-radius:50%;box-shadow:0 0 0 3px #d0ac6733,0 0 0 4px #856c3b57,inset 0 0 10px #a9894c30;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 2px,#96713c15 2.4px,transparent 3.1px)}
+.clock-hand{inset:0;transition:transform .78s cubic-bezier(.23,.87,.27,1);z-index:1}
+.clock-hand i{position:absolute;left:48.5%;width:3%;top:18.5%;bottom:47%;background:linear-gradient(90deg,#4d3a20 0 48%,#8c692f 51%,#bd9954 90%);clip-path:polygon(50% 0,100% 82%,64% 100%,29% 100%,0 82%)}
+.clock-hand b{position:absolute;left:49.4%;width:1.2%;top:48%;bottom:39%;background:#795728;border-radius:4px}
+.clock-pivot{z-index:3;inset:47.6%;border:1px solid #604a2e;border-radius:50%;background:radial-gradient(circle at 34% 26%,#fff0bb,#ba9654 55%,#886737);box-shadow:1px 2px 3px #55432088}
+.clock-position{position:absolute;transform:translate(-50%,-50%);width:15%;height:15%;border-radius:50%;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#49391f;border:1px solid transparent;background:transparent;padding:0;transition:color .2s,background .2s,box-shadow .2s}
+.clock-position small{font-family:var(--serif);font-size:.73rem;line-height:1.05}
+.clock-position strong{font-family:var(--serif);font-size:1.21rem;line-height:1.1;font-weight:600}
+.clock-position:hover{background:#f5e2b3a8;border-color:#82663960}
+.clock-position.chosen{color:#ffe6ad;background:#483c28;border-color:#735b34;box-shadow:0 0 0 2px #f1d394,inset 0 0 0 1px #b09155}
+.dial-caption{display:flex;align-items:center;justify-content:center;gap:11px;color:#d4c4a3;font-variant-numeric:tabular-nums}
+.dial-caption strong{font-family:var(--serif);font-weight:500;font-size:1.12rem;color:#f0dba8}
+.dial-caption span{font-size:.875rem;letter-spacing:.04em}
+.clock-controls{display:flex;align-items:center;justify-content:center;gap:6px}
+.clock-controls button,.carving-reset,.carving-retry,.brief-reference{display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.35;font-size:.875rem}
+.clock-controls button{color:#e5d9c1;border:1px solid #8b785a75;border-radius:5px;background:#22261ed0;height:34px;min-width:35px;padding:4px 7px}
+.clock-controls .clock-play{min-width:102px}
+.clock-controls button:hover{border-color:#d5b67d;background:#3c3d2b}
+.carving-display{position:relative;display:flex;flex-direction:column;min-width:0;isolation:isolate;background:radial-gradient(ellipse at 42% 34%,#f6edd9 0,#e9dbc2 44%,#d0b996 100%);color:#3d3225}
+.carving-display>header{position:absolute;top:19px;left:clamp(17px,2vw,35px);pointer-events:none;z-index:1;display:flex;align-items:center;gap:12px}
+.carving-display>header span{font-family:var(--serif);border:1px solid #7b634482;border-radius:3px;padding:3px 7px;color:#67472d;font-size:.85rem}
+.carving-display h3{font-size:clamp(1.42rem,2vw,2.1rem);color:#433322;margin:0;letter-spacing:.07em}
+.carving-view{position:relative;flex:1;min-height:274px;margin-top:46px}
+.carving-canvas,.carving-poster{position:absolute;inset:0;width:100%;height:100%}
+.carving-canvas canvas{display:block;width:100%;height:100%;cursor:grab}
+.carving-canvas canvas:active{cursor:grabbing}
+.carving-poster{object-fit:contain;pointer-events:none}
+.carving-reset,.carving-retry{position:absolute;z-index:1;right:17px;bottom:10px;border:1px solid #8e795b87;color:#59462e;border-radius:5px;background:#f4ead6cf;padding:7px 9px}
+.carving-reset:hover,.brief-reference:hover{background:#fff0d0}
+.carving-label{display:flex;align-items:center;gap:clamp(15px,3vw,50px);padding:14px clamp(17px,2vw,35px);background:#eddfc79c;border-top:1px solid #8e734b54}
+.carving-spec{display:grid;gap:2px}
+.carving-spec>span{font-size:.8rem;color:#695644}
+.carving-spec strong{font-size:1rem;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.carving-spec small{font-size:.83rem;font-weight:400}
+.brief-reference{margin-left:auto;color:#443622;min-height:37px;padding:7px 12px;border-radius:4px;border:1px solid #8e795b;background:#f7ebd27d;white-space:nowrap}
+.carving-info{display:flex;align-items:baseline;justify-content:space-between;gap:18px;padding:16px 0;color:#d5d5c8}
+.carving-info p{margin:0}
+.carving-info span{color:#afb5a5;white-space:nowrap;font-size:.85rem}
+.carving-index{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.carving-index button{min-width:0;padding:6px 8px;display:flex;align-items:center;gap:8px;border-radius:5px;border:1px solid #515644;background:#272d25;text-align:left;color:#e7e3d6}
+.carving-index button.active,.carving-index button:hover{border-color:#c7a568;background:#393b2d}
+.carving-index img{flex:none;width:40%;height:53px;object-fit:contain;border-radius:3px;background:radial-gradient(ellipse at 40% 30%,#e6d7b9,#c9b390)}
+.carving-index span{min-width:0;font-family:var(--serif);font-size:.96rem;line-height:1.4}
+.carving-index small{display:block;color:#c3b594;font-family:var(--sans);font-size:.75rem}
+.carving-note,.zodiac-loading,.zodiac-error{margin:13px 0 0;color:#adb3a5;font-size:.875rem}
+.zodiac-error .button{margin-left:12px}
+.inspiration-page :is(button,a,textarea,canvas):focus-visible{outline:2px solid #e9b755;outline-offset:3px}
+@media(max-width:1000px){.carving-index{grid-template-columns:repeat(4,minmax(0,1fr))}.zodiac-exhibit{grid-template-columns:minmax(260px,.85fr) minmax(0,1.4fr)}.zodiac-clock{--dial-size:clamp(221px,26vw,280px)}.carving-label{gap:14px}.brief-reference{padding:6px 8px}.carving-info{align-items:flex-start;flex-direction:column;gap:3px}}
+@media(max-width:740px){.inspiration-page{padding:23px 17px 42px}.inspiration-brief{grid-template-columns:1fr;gap:13px;padding-bottom:22px}.brief-intro h1{margin-bottom:4px}.brief-intro p{max-width:100%}.inspiration-page .brief-form{padding:10px 13px}.zodiac-heading{align-items:flex-start;flex-direction:column;gap:6px;margin-bottom:12px}.zodiac-heading>p{font-size:.9rem;margin:0}.zodiac-exhibit{grid-template-columns:1fr}.carving-display{grid-row:1}.carving-display>header{top:14px;left:15px}.carving-view{height:224px;min-height:0;flex:none;margin-top:43px}.carving-label{padding:10px 12px;gap:14px}.carving-spec>span{font-size:.74rem}.carving-spec strong{font-size:.88rem}.brief-reference{font-size:.78rem}.dial-panel{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr 1fr;justify-content:center;gap:8px 19px;padding:17px 12px}.zodiac-clock{--dial-size:clamp(195px,45vw,245px);grid-row:span 2}.clock-position{width:17%;height:17%}.clock-position strong{font-size:1rem}.clock-position small{font-size:.65rem}.dial-caption{align-self:end;flex-direction:column;gap:2px}.clock-controls{align-self:start;display:grid;grid-template-columns:1fr 1fr;gap:5px}.clock-controls .clock-play{grid-row:1;grid-column:span 2;min-width:84px}.carving-info{padding:13px 0}.carving-info p{font-size:.94rem}.carving-index{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.carving-index button{flex-direction:column;align-items:stretch;gap:4px;padding:5px}.carving-index img{width:100%;height:62px}.carving-index span{font-size:.88rem;text-align:center}.carving-index small{display:none}}
+@media(max-width:365px){.inspiration-page{padding-left:12px;padding-right:12px}.carving-label{gap:8px}.brief-reference{padding:5px;gap:3px}.dial-panel{gap:6px 12px}.brief-actions .button{padding:5px 8px}}
+@media(prefers-reduced-motion:reduce){.clock-hand,.clock-position{transition:none}.inspiration-page *{scroll-behavior:auto}}

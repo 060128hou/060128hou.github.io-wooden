@@ -3,11 +3,14 @@ import {useEffect,useState,useRef} from 'react';
 import {ArrowRight,ArrowUpRight,Check,Copy,Download,Image as ImageIcon,MessageCircle,Send,Share2,Sparkles,X,LogIn,RefreshCw,ChevronLeft,ExternalLink,LoaderCircle,FileText} from 'lucide-react';
 import {Design,Pattern,designSize,planAssembly,MATERIALS} from '@/lib/workshop';
 import {Scene} from './Scene';
+import {accountURL} from '@/lib/site-runtime';
+import {ZodiacGallery} from './ZodiacGallery';
+import type {Carving} from '@/lib/zodiac';
 import {api,download,Session} from './WorkshopApp';
 type Notify=(s:string)=>void;
-const signIn=(view:string)=>'/signin-with-chatgpt?return_to='+encodeURIComponent('/?view='+view);
+const signIn=(view:string)=>accountURL('login','/?view='+view);
 const time=(s:string)=>new Date(s).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
-function LoginNotice({view='mine',title='登录后，把作品带到云端'}:{view?:string;title?:string}){return <div className="login-notice"><span className="large-symbol">木</span><h2>{title}</h2><p>使用 ChatGPT 账号登录，可跨设备查看方案，<br/>并在网站内与工坊工作人员沟通。</p><a className="button primary" target="_top" href={signIn(view)}><LogIn size={17}/> 登录并继续</a><small>未登录时，自由搭建草稿仍保存在当前浏览器。</small></div>;}
+function LoginNotice({view='mine',title='登录后，把作品带到云端'}:{view?:string;title?:string}){return <div className="login-notice"><span className="large-symbol">木</span><h2>{title}</h2><p>登录工坊账号，可跨设备查看方案，<br/>并在网站内与工坊工作人员沟通。</p><a className="button primary" target="_top" href={signIn(view)}><LogIn size={17}/> 登录并继续</a><small>未登录时，自由搭建草稿仍保存在当前浏览器。</small></div>;}
 export function ConsultPanel({design,thumbnail,session,notify,close}:{design:Design;thumbnail:string;session:Session;notify:Notify;close:()=>void}){
  const [tab,setTab]=useState('new'),[message,setMessage]=useState('你好，我想了解这份方案的尺寸、用材和定制价格。'),[contact,setContact]=useState(''),[busy,setBusy]=useState(false),[items,setItems]=useState<any[]>([]),[selected,setSelected]=useState(''),[thread,setThread]=useState<any>(null),[reply,setReply]=useState(''),[error,setError]=useState('');
  const bottom=useRef<HTMLDivElement>(null);
@@ -40,9 +43,32 @@ export function SavedDesigns({session,notify,open}:{session:Session;notify:Notif
  return <main className="saved-page section"><div className="section-heading"><div><div className="eyebrow">云端作品集</div><h1>每一次推敲，都有留存。</h1></div><button className="button" onClick={()=>{setLoading(true);void refresh();}}><RefreshCw size={16}/> 刷新</button></div><p className="section-description">保存的是独立方案快照。再次打开编辑或另存，不会改变已发送给工坊的版本。</p>{error&&<p className="form-error">{error}</p>}{link&&<div className="share-link"><span>任何持此链接的人都可查看该快照</span><input aria-label="公开分享链接" readOnly value={link} onFocus={e=>e.target.select()}/><button className="icon-btn" onClick={()=>setLink('')} aria-label="关闭分享链接"><X size={16}/></button></div>}<div className="saved-grid">{items.map(item=><article className="saved-card" key={item.id}><button className="saved-picture" onClick={async()=>{try{open((await api('plans/'+item.id)).document);}catch(e){notify((e as Error).message);}}}>{item.thumbnail?<img src={item.thumbnail} alt={item.title}/>:<span>木</span>}</button><div className="saved-caption"><small>{time(item.created_at)} · {item.public_id?'已公开分享':'仅自己可见'}</small><h3>{item.title}</h3><div><button className="text-button" onClick={()=>share(item.id)}><Share2 size={14}/> {item.public_id?'复制链接':'分享此快照'}</button>{item.public_id&&<button className="text-button muted" onClick={async()=>{try{await api('plans/'+item.id+'/share','DELETE');await refresh();setLink('');notify('公开分享已取消。');}catch(e){notify((e as Error).message);}}}>取消分享</button>}</div></div></article>)}</div>{!items.length&&<div className="empty-state"><FileText size={36}/><h2>{loading?'正在读取作品…':'还没有云端作品'}</h2><p>在自由搭建区点击“保存云端”，作品就会出现在这里。</p><a className="button primary" href="/?view=studio">开始创作 <ArrowRight size={16}/></a></div>}</main>;
 }
 export function AIStudio({session,notify,build}:{session:Session;notify:Notify;build:()=>void}){
+ const promptInput=useRef<HTMLTextAreaElement>(null);
  const [prompt,setPrompt]=useState(''),[busy,setBusy]=useState(false),[job,setJob]=useState<any>(null),[error,setError]=useState('');
  useEffect(()=>{try{setPrompt(localStorage.getItem('wood-inspiration')||'');}catch{}},[]);
  useEffect(()=>{if(!job?.id||!['queued','running'].includes(job.status))return;let done=false;const start=Date.now();const poll=setInterval(async()=>{if(Date.now()-start>300000){clearInterval(poll);setBusy(false);setError('生成时间较长，请稍后重新查看。');return;}try{const result=await api('image-jobs/'+job.id);if(!done){setJob(result);if(!['queued','running'].includes(result.status))setBusy(false);}}catch(e){if(!done){setError((e as Error).message);setBusy(false);clearInterval(poll);}}},4000);return()=>{done=true;clearInterval(poll);};},[job?.id,job?.status]);
  const generate=async()=>{setBusy(true);setError('');try{const result=await api('image-jobs','POST',{prompt});setJob(result);if(!['queued','running'].includes(result.status))setBusy(false);}catch(e){setError((e as Error).message);setBusy(false);}};
- return <main className="ai-page section"><div className="section-heading"><div><div className="eyebrow">灵感实验室</div><h1>先说出想法，<span>再看见可能。</span></h1></div><span className={'status-chip '+(!session.aiReady?'muted':'')}>{session.aiReady?'生图服务已连接':'等待外部生图服务接入'}</span></div><div className="ai-layout"><section className="ai-form"><div className="panel-label"><Sparkles size={18}/> 描述你的木作</div><textarea aria-label="生图需求描述" rows={8} maxLength={2000} value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="例如：一座可以放在书桌上的中式小亭，原木色梁柱，简洁的双坡屋顶，在屏板上点缀一枚传统团纹，柔和的自然光…"/><div className="prompt-ideas">{['原木色桌面小亭','带团纹的桌面屏风','适合初学者的木作'].map(t=><button key={t} onClick={()=>setPrompt(p=>p?(p+'，'+t):t)}>＋ {t}</button>)}</div><div className="ai-actions"><button className="button" onClick={()=>{try{localStorage.setItem('wood-inspiration',prompt);notify('灵感文字已保存在此设备。');}catch{notify('无法保存，请复制文字备份。');}}}>保存灵感文字</button>{session.aiReady&&!session.user?<a className="button primary" target="_top" href={signIn('ai')}>登录后生成</a>:<button className="button primary" disabled={!session.aiReady||busy||prompt.trim().length<5} onClick={generate}>{busy?<LoaderCircle className="spin" size={17}/>:<Sparkles size={17}/>} {busy?'生成中…':'生成渲染图'}</button>}</div>{error&&<p className="form-error" role="alert">{error}</p>}<div className="assembly-note"><ImageIcon size={20}/><p>{session.aiReady?'生成图用于外观探索，不包含可加工构件。可参考它在自由搭建区继续设计。':'外包方暂未提供接口。页面与服务适配已准备好，接通后可生成真实图片；现在可以先记录灵感。'}</p></div></section><section className="ai-result">{job?.images?.length?<><div className="generated-grid">{job.images.map((url:string,i:number)=><a key={url} href={url} target="_blank" rel="noreferrer"><img src={url} alt={'生成的木作外观参考 '+(i+1)}/></a>)}</div><p>AI 外观参考图 · 以实际结构设计为准</p></>:<div className="ai-empty"><div className="inspiration-mark"><span>想</span><i/></div><small>IDEAS TAKE SHAPE</small><h2>{busy?'正在描绘你的想法…':'一件木作，始于一念。'}</h2><p>{job?.status==='failed'?'外部服务生成失败，请重试。':'生成的外观参考图将在这里展示。'}</p></div>}<button className="text-button" onClick={build}>先去自由搭建，亲手试一试 <ArrowUpRight size={16}/></button></section></div></main>;
+ const addReference=(entry:Carving)=>{
+   const text='参考「'+entry.title+'」，以一块'+entry.wood+'雕成桌面摆件。'+entry.description;
+   if(!prompt.includes(text)){
+     if(prompt.length+text.length+1>2000){notify('灵感文字最多 2000 字，请先留出空间。');return;}
+     setPrompt(p=>p?p+'\n'+text:text);
+   }
+   promptInput.current?.focus({preventScroll:true});
+   promptInput.current?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});
+ };
+ return <main className="ai-page inspiration-page">
+   <section className="inspiration-brief" aria-labelledby="inspiration-title">
+     <div className="brief-intro"><h1 id="inspiration-title">AI 灵感</h1><p>记下想做的木作，或从下方样式库挑选一款作为参考。</p></div>
+     <div className="ai-form brief-form"><label htmlFor="wood-brief"><Sparkles size={17}/> 木作构思</label>
+       <textarea id="wood-brief" ref={promptInput} aria-label="生图需求描述" rows={2} maxLength={2000} value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="写下造型、木材与想保留的细节…"/>
+       <div className="ai-actions brief-actions"><small>{session.aiReady?'生图服务已连接':'生图接口待接入'}</small>
+         <button className="button" onClick={()=>{try{localStorage.setItem('wood-inspiration',prompt);notify('灵感文字已保存在此设备。');}catch{notify('无法保存，请复制文字备份。');}}}>保存灵感文字</button>
+         {session.aiReady&&session.aiRequiresLogin!==false&&!session.user&&!session.aiSignedIn?<a className="button primary" target="_top" href={signIn('ai')}>登录后生成</a>:<button className="button primary" disabled={!session.aiReady||busy||prompt.trim().length<5} onClick={generate}>{busy?<LoaderCircle className="spin" size={16}/>:<Sparkles size={16}/>} {busy?'生成中…':'生成渲染图'}</button>}
+       </div>{error&&<p className="form-error" role="alert">{error}</p>}
+     </div>
+   </section>
+   {(job||busy)&&<section className="inspiration-results" aria-live="polite">{job?.images?.length?<><h2>外观参考图</h2><div className="generated-grid">{job.images.map((url:string,i:number)=><a key={url} href={url} target="_blank" rel="noreferrer"><img src={url} alt={'木作外观参考 '+(i+1)}/></a>)}</div><button className="text-button" onClick={build}>前往自由搭建</button></>:<p>{job?.status==='failed'?'生成失败，请重新提交。':'正在生成渲染图…'}</p>}</section>}
+   <ZodiacGallery useInBrief={addReference}/>
+ </main>;
 }
