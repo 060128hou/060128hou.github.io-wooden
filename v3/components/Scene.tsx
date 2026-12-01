@@ -4,7 +4,8 @@ import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {Assembly,Design,Piece,Pattern,V3,MATERIALS,bounds,snapPiece} from '@/lib/workshop';
+import {Assembly,Design,Piece,Pattern,V3,MATERIALS,assemblyContactPoints,bounds,snapPiece} from '@/lib/workshop';
+import {columnHeadGeometry,gableRoofGeometry} from '@/lib/pavilion-meshes';
 import type {TeachingModel} from '@/lib/teaching';
 import {siteURL} from '@/lib/site-runtime';
 import {readModelBytes} from '@/lib/model-bytes';
@@ -27,6 +28,7 @@ export const Scene=forwardRef<SceneHandle,Props>(function Scene(props,ref){
  return <div className="scene" ref={host} aria-label={props.design?'可旋转、选择与移动的三维搭建空间':'可旋转查看的三维模型'}>{status&&<div className={'scene-status '+(failed?'failed':'')}><span className="loading-ring"/>{status}{failed&&<button onClick={()=>{setFailed(false);setAttempt(n=>n+1);}}>重新加载</button>}</div>}<span className="scene-axis">Y ↑ <span>X ↗</span> Z ↘</span></div>;
 });
 class Engine{
+ timberGeometry=new Map<'bracket'|'roof',T.BufferGeometry>();
  scene=new T.Scene();camera=new T.PerspectiveCamera(34,1,1,10000);renderer:T.WebGLRenderer;orbit:OrbitControls;transform:TransformControls;root=new T.Group();arrow=new T.ArrowHelper(new T.Vector3(0,-1,0),new T.Vector3(),45,0xdac38f,10,5);connectorMarkers:T.Mesh[]=[];grid:T.GridHelper;floor:T.Mesh;material:T.MeshStandardMaterial;selectedMaterial:T.MeshStandardMaterial;texture:T.CanvasTexture;resize:ResizeObserver;raf=0;generation=0;ready=false;destroyed=false;pieces=new Map<string,T.Group>();lastDown={x:0,y:0};dragging=false;architecture:T.Group|null=null;getProps:()=>Props;setStatus:(s:string)=>void;setFailed:(s:boolean)=>void;host:HTMLElement;
  constructor(host:HTMLElement,getProps:()=>Props,setStatus:(s:string)=>void,setFailed:(s:boolean)=>void){
   this.host=host;this.getProps=getProps;this.setStatus=setStatus;this.setFailed=setFailed;this.renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.1;this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=T.PCFShadowMap;host.insertBefore(this.renderer.domElement,host.firstChild);
@@ -55,10 +57,20 @@ class Engine{
   if(props.url){this.setStatus('正在展开木构…');try{const model=await loadModel(props.url);if(this.destroyed||token!==this.generation)return;model.traverse(o=>{if(o instanceof T.Mesh){o.material=this.material;o.castShadow=true;o.receiveShadow=true;}});this.architecture=model;this.root.add(model);this.material.color.set(props.patternView?'#d2a978':'#c8a16c');if(props.patternView){this.grid.visible=false;this.floor.visible=false;}this.setStatus('');this.ready=true;this.fit();this.updateView(props);props.onLayers?.(model.children.map(x=>x.name));}catch(e){if(token===this.generation){this.setStatus((e as Error).message);this.setFailed(true);}}return;}
   this.setStatus('');this.material.color.set(MATERIALS[props.design?.material||'oak'].color);this.selectedMaterial.color.copy(this.material.color);this.floor.visible=true;
   for(const p of props.design?.pieces||[]){const group=new T.Group();group.position.fromArray(p.position);group.rotation.y=T.MathUtils.degToRad(p.rotation);group.userData.pieceId=p.id;this.pieces.set(p.id,group);this.root.add(group);
-   const box=(s:V3,pos:V3=[0,0,0],rot=0)=>{const mesh=new T.Mesh(new T.BoxGeometry(...s),this.material);mesh.userData.ownedGeometry=true;mesh.position.fromArray(pos);mesh.rotation.z=rot;mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);return mesh;};
-   if(p.kind==='bracket'){void loadModel('/assets/architecture/layered-bracket.glb.gz').then(g=>{if(token!==this.generation||this.destroyed)return;const b=new T.Box3().setFromObject(g),s=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());g.position.sub(c);const wrapper=new T.Group();wrapper.add(g);wrapper.scale.set(p.size[0]/s.x,p.size[1]/s.y,p.size[2]/s.z);wrapper.traverse(o=>{if(o instanceof T.Mesh){o.material=p.id===this.getProps().selected?this.selectedMaterial:this.material;o.castShadow=true;o.receiveShadow=true;}});group.add(wrapper);}).catch(()=>{box(p.size);this.setStatus('斗拱细节加载失败，当前显示占位外框；请刷新后再导出渲染。');});
-   }else if(p.kind==='roof'){const [w,h,d]=p.size,angle=Math.atan2(h-8,w/2),len=Math.hypot(w/2,h-8);box([len,7,d],[-w/4,0,0],angle);box([len,7,d],[w/4,0,0],-angle);box([10,h,d*.9],[0,-3,0]);}
-   else box(p.size);
+   let mesh:T.Mesh;
+   if(p.kind==='bracket'||p.kind==='roof'){
+    let geometry=this.timberGeometry.get(p.kind);
+    if(!geometry){
+     geometry=p.kind==='bracket'?columnHeadGeometry():gableRoofGeometry();
+     this.timberGeometry.set(p.kind,geometry);
+    }
+    mesh=new T.Mesh(geometry,this.material);
+    mesh.scale.fromArray(p.size);
+   }else{
+    mesh=new T.Mesh(new T.BoxGeometry(...p.size),this.material);
+    mesh.userData.ownedGeometry=true;
+   }
+   mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);
    for(const ornament of p.patterns){const pattern=props.patterns?.find(x=>x.id===ornament.pattern);if(!pattern)continue;void loadModel(pattern.url).then(g=>{if(token!==this.generation||this.destroyed)return;const frame=new T.Group(),[w,h,d]=p.size;const face=ornament.face;let fw=w,fh=h;if(face==='left'||face==='right')fw=d;if(face==='top')fh=d;const rad=T.MathUtils.degToRad(ornament.rotation),bw=Math.abs(pattern.width*Math.cos(rad))+Math.abs(pattern.height*Math.sin(rad)),bh=Math.abs(pattern.width*Math.sin(rad))+Math.abs(pattern.height*Math.cos(rad));const scale=Math.min(ornament.size,(fw-2)/bw,(fh-2)/bh);const u=T.MathUtils.clamp(ornament.u,-(fw-scale*bw)/2,(fw-scale*bw)/2),v=T.MathUtils.clamp(ornament.v,-(fh-scale*bh)/2,(fh-scale*bh)/2);g.scale.set(scale,scale,Math.min(scale,3/Math.max(pattern.depth,.01)));g.rotation.z=rad;g.position.set(u,v,.2);frame.add(g);if(face==='front')frame.position.z=d/2;if(face==='back'){frame.position.z=-d/2;frame.rotation.y=Math.PI;}if(face==='left'){frame.position.x=-w/2;frame.rotation.y=-Math.PI/2;}if(face==='right'){frame.position.x=w/2;frame.rotation.y=Math.PI/2;}if(face==='top'){frame.position.y=h/2;frame.rotation.x=-Math.PI/2;}const mat=this.material.clone();mat.color.multiplyScalar(.66);g.traverse(o=>{if(o instanceof T.Mesh){o.material=mat;o.castShadow=true;}});frame.userData.ornament=true;group.add(frame);}).catch(()=>this.setStatus('一处纹饰加载失败，请刷新后重试。'));}
   }
   this.ready=true;this.updateView(props);if(!this.hasFitted){this.fit();this.hasFitted=true;}
@@ -85,11 +97,21 @@ class Engine{
    if(p.assembly?.valid&&p.step!==undefined&&p.step>=0){const index=p.assembly.steps.findIndex(x=>x.pieceId===id);if(index>p.step)g.visible=false;if(index===p.step){const s=p.assembly.steps[index],t=Math.max(0,Math.min(1,p.progress||0)),ease=t*t*(3-2*t);g.position.lerpVectors(new T.Vector3(...s.from),new T.Vector3(...s.to),ease);}}
    else if(p.explode)g.position.y+=(p.explode||0)*bounds(piece).min[1]*.8;
   }
-  if(p.assembly?.valid&&p.step!==undefined&&p.step>=0){const step=p.assembly.steps[p.step],piece=p.design?.pieces.find(x=>x.id===step?.pieceId);if(piece&&step){this.arrow.visible=(p.progress||0)<1;this.arrow.position.set(piece.position[0]+bounds(piece).size[0]/2+16,piece.position[1]+piece.size[1]/2+48,piece.position[2]);step.supports.slice(0,8).forEach((id,i)=>{const support=p.design?.pieces.find(x=>x.id===id);if(support){const dot=this.connectorMarkers[i];dot.visible=true;dot.position.set(support.position[0],bounds(support).max[1]+1,support.position[2]);}});}}
+  if(p.assembly?.valid&&p.step!==undefined&&p.step>=0){
+   const step=p.assembly.steps[p.step],piece=p.design?.pieces.find(x=>x.id===step?.pieceId);
+   if(piece&&step){
+    this.arrow.visible=(p.progress||0)<1;
+    this.arrow.position.set(piece.position[0]+bounds(piece).size[0]/2+16,piece.position[1]+piece.size[1]/2+48,piece.position[2]);
+    const supports=p.design!.pieces.filter(q=>step.supports.includes(q.id));
+    assemblyContactPoints(piece,supports).slice(0,this.connectorMarkers.length).forEach((point,i)=>{
+     const dot=this.connectorMarkers[i];dot.visible=true;dot.position.fromArray(point);
+    });
+   }
+  }
   if(p.mode==='move'&&p.selected&&!(p.assembly&&p.step!==undefined&&p.step>=0)){const object=this.pieces.get(p.selected);if(object)this.transform.attach(object);}else this.transform.detach();
  }
  fit(){const b=new T.Box3().setFromObject(this.root),empty=b.isEmpty(),s=empty?new T.Vector3(320,240,240):b.getSize(new T.Vector3()),center=empty?new T.Vector3(0,90,0):b.getCenter(new T.Vector3()),max=Math.max(s.x,s.y,s.z,this.getProps().patternView ? .001 : 100);this.orbit.target.copy(center);if(this.getProps().patternView){this.camera.position.copy(center).add(new T.Vector3(0,0,max*2));this.orbit.maxPolarAngle=Math.PI;this.orbit.minDistance=.1;this.camera.near=.001;}else this.camera.position.copy(center).add(new T.Vector3(max*1.35,max*.9,max*1.55));this.camera.far=Math.max(10000,max*10);this.camera.updateProjectionMatrix();this.orbit.update();}
  tick=()=>{if(this.destroyed)return;this.raf=requestAnimationFrame(this.tick);this.orbit.autoRotate=!!this.getProps().autoRotate&&!this.dragging&&!matchMedia('(prefers-reduced-motion: reduce)').matches;this.orbit.update();this.renderer.render(this.scene,this.camera);};
  capture(){this.transform.getHelper().visible=false;const bg=this.scene.background;this.scene.background=new T.Color('#24251f');this.renderer.render(this.scene,this.camera);const c=document.createElement('canvas');c.width=1200;c.height=Math.round(1200*this.renderer.domElement.height/this.renderer.domElement.width);const cx=c.getContext('2d')!;cx.drawImage(this.renderer.domElement,0,0,c.width,c.height);this.scene.background=bg;this.transform.getHelper().visible=true;return c.toDataURL('image/png');}
- destroy(){this.destroyed=true;this.generation++;cancelAnimationFrame(this.raf);this.resize.disconnect();this.orbit.dispose();this.transform.dispose();this.texture.dispose();this.material.dispose();this.selectedMaterial.dispose();this.scene.traverse(o=>{if(o instanceof T.Mesh&&o.userData.ownedGeometry)o.geometry.dispose();});this.renderer.dispose();this.renderer.forceContextLoss();this.renderer.domElement.remove();}
+ destroy(){this.destroyed=true;this.generation++;cancelAnimationFrame(this.raf);this.resize.disconnect();this.orbit.dispose();this.transform.dispose();this.texture.dispose();this.material.dispose();this.selectedMaterial.dispose();this.scene.traverse(o=>{if(o instanceof T.Mesh&&o.userData.ownedGeometry)o.geometry.dispose();});this.timberGeometry.forEach(geometry=>geometry.dispose());this.renderer.dispose();this.renderer.forceContextLoss();this.renderer.domElement.remove();}
 }

@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useRef,useState,useCallback,RefObject} from 'react';
+import {useEffect,useRef,useState,useCallback,useMemo,RefObject} from 'react';
 import {ArrowRight,ArrowUpRight,ChevronLeft,ChevronRight,Check,Copy,Download,Layers,MousePointer2,Move3D,Pause,Play,Plus,Redo2,RotateCcw,RotateCw,Save,Trash2,Undo2,Upload,X,MessageCircle,Menu,BookOpen,Eye,EyeOff} from 'lucide-react';
 import {Scene,SceneHandle} from './Scene';
 import {Design,Piece,Pattern,Kind,Face,CatalogModel,MODULES,FACE_NAMES,MATERIALS,partCode,preset,makePiece,clone,uid,bounds,snapPiece,planAssembly,designSize,validateDesign,csv} from '@/lib/workshop';
@@ -82,7 +82,7 @@ function ModelDetail({model,scene,back,consult,build}:{model:CatalogModel;scene:
 }
 function Builder({design,setDesign,patterns,scene,session,notify,save,consult,legacy}:{design:Design;setDesign:(d:Design)=>void;patterns:Pattern[];scene:RefObject<SceneHandle|null>;session:Session;notify:(s:string)=>void;save:()=>Promise<any>;consult:()=>void;legacy:()=>void}){
  const [selected,setSelected]=useState<string|null>(design.pieces[0]?.id||null),[tab,setTab]=useState('modules'),[face,setFace]=useState<Face>('front'),[mode,setMode]=useState<'view'|'move'>('view'),[past,setPast]=useState<Design[]>([]),[future,setFuture]=useState<Design[]>([]),[tutorial,setTutorial]=useState(false),[step,setStep]=useState(0),[progress,setProgress]=useState(0),[playing,setPlaying]=useState(false),[continuous,setContinuous]=useState(true),[busy,setBusy]=useState(false),[render,setRender]=useState(''),[exports,setExports]=useState(false),[library,setLibrary]=useState(true);
- const upload=useRef<HTMLInputElement>(null),piece=design.pieces.find(p=>p.id===selected),assembly=planAssembly(design),size=designSize(design);
+ const upload=useRef<HTMLInputElement>(null),piece=design.pieces.find(p=>p.id===selected),assembly=useMemo(()=>planAssembly(design),[design]),size=designSize(design);
  const commit=(d:Design)=>{setPast(p=>[...p.slice(-29),clone(design)]);setFuture([]);setDesign(d);setPlaying(false);setTutorial(false);};
  const update=(p:Piece)=>commit({...design,pieces:design.pieces.map(old=>old.id===p.id?p:old)});
  const undo=()=>{if(!past.length)return;setFuture(f=>[clone(design),...f]);setDesign(past[past.length-1]);setPast(p=>p.slice(0,-1));setTutorial(false);setPlaying(false);};
