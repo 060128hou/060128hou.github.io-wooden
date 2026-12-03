@@ -10,7 +10,7 @@ import {api,download,Session} from './WorkshopApp';
 type Notify=(s:string)=>void;
 const signIn=(view:string)=>accountURL('login','/?view='+view);
 const time=(s:string)=>new Date(s).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
-function LoginNotice({view='mine',title='登录后，把作品带到云端'}:{view?:string;title?:string}){return <div className="login-notice"><span className="large-symbol">木</span><h2>{title}</h2><p>登录工坊账号，可跨设备查看方案，<br/>并在网站内与工坊工作人员沟通。</p><a className="button primary" target="_top" href={signIn(view)}><LogIn size={17}/> 登录并继续</a><small>未登录时，自由搭建草稿仍保存在当前浏览器。</small></div>;}
+function LoginNotice({view='mine',title='登录后，把作品带到云端'}:{view?:string;title?:string}){return <div className="login-notice"><span className="large-symbol">木</span><h2>{title}</h2><p>请通过邮箱登录</p><a className="button primary" target="_top" href={signIn(view)}><LogIn size={17}/> 登录并继续</a><small>未登录时，自由搭建草稿仍保存在当前浏览器。</small></div>;}
 export function ConsultPanel({design,thumbnail,session,notify,close}:{design:Design;thumbnail:string;session:Session;notify:Notify;close:()=>void}){
  const [tab,setTab]=useState('new'),[message,setMessage]=useState('你好，我想了解这份方案的尺寸、用材和定制价格。'),[contact,setContact]=useState(''),[busy,setBusy]=useState(false),[items,setItems]=useState<any[]>([]),[selected,setSelected]=useState(''),[thread,setThread]=useState<any>(null),[reply,setReply]=useState(''),[error,setError]=useState('');
  const bottom=useRef<HTMLDivElement>(null);
