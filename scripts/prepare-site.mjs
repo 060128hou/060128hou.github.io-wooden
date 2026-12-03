@@ -24,6 +24,19 @@ await writeFile(join(output, 'v3', 'index.html'), html.replace('<head>', '<head>
 if (!fromBuild) {
   // Keep old public tutorial URLs working without copying repository source files.
   await writeFile(join(output, '_redirects'), '/v2 /legacy/ 301\n/v2/ /legacy/ 301\n/v2/* /legacy/:splat 301\n');
+
+  // Allow the workshop and the assembly viewer on both production and deploy previews.
+  const { URL: siteUrl, DEPLOY_URL, DEPLOY_PRIME_URL, SITE_NAME } = process.env;
+  const siteAddresses = [
+    siteUrl || 'https://woodenpuzzle.com.cn',
+    DEPLOY_URL,
+    DEPLOY_PRIME_URL,
+    SITE_NAME && `https://${SITE_NAME}.netlify.app`,
+  ];
+  const origins = new Set(siteAddresses.filter(Boolean).map(address => new URL(address).origin));
+  const scriptSources = [...origins].flatMap(origin => [`${origin}/assets/`, `${origin}/legacy/`]);
+  scriptSources.push('https://static.cloudflareinsights.com');
+  await writeFile(join(output, '_headers'), `/*\n  Content-Security-Policy: script-src ${scriptSources.join(' ')}\n`);
 }
 const entryFiles = htmlText => [...htmlText.matchAll(/(?:href|src)="(?:\.\/)?assets\/(index-[\w-]+\.(?:css|js))"/g)].map(match => match[1]);
 const currentFiles = new Set(entryFiles(html));
